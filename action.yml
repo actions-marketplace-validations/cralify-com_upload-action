@@ -1,0 +1,30 @@
+name: Cralify Trivy report upload
+description: Upload an existing Trivy image JSON report to Cralify with GitHub Actions OIDC.
+author: Cralify
+branding:
+  icon: upload-cloud
+  color: blue
+inputs:
+  origin:
+    description: Trusted HTTPS origin of the Cralify app
+    default: https://app.cralify.com
+  product-id:
+    description: Cralify Product UUID
+    required: true
+  report-path:
+    description: Path to the existing native Trivy image JSON report
+    required: true
+outputs:
+  status:
+    description: HTTP 201 for an import or 200 for a duplicate
+    value: ${{ steps.upload.outputs.status }}
+runs:
+  using: composite
+  steps:
+    - id: upload
+      shell: bash
+      env:
+        CRALIFY_ORIGIN: ${{ inputs.origin }}
+        CRALIFY_PRODUCT_ID: ${{ inputs.product-id }}
+        CRALIFY_REPORT_PATH: ${{ inputs.report-path }}
+      run: node "$GITHUB_ACTION_PATH/upload.mjs"
